@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Timesheet Error &amp; Turnaround Dashboard</title>
+<meta name="claude:search" content="Dashboard of simulated staffing timesheet data showing rejection rate, missing hours, overtime, late submissions and approval turnaround by portal and client, with a weekly rejection trend. All data is fake, built as a portfolio project.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b2430;--mut:#667085;--ac:#1f6feb;--bd:#e4e7ec;--bad:#d9534f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#1a212b;--tx:#e8ecf1;--mut:#9aa6b5;--ac:#5b9dff;--bd:#2a3340;--bad:#ff7b72}}
+:root[data-theme="dark"]{--bg:#10151c;--card:#1a212b;--tx:#e8ecf1;--mut:#9aa6b5;--ac:#5b9dff;--bd:#2a3340;--bad:#ff7b72}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;max-width:900px;margin:auto}
+h1{font-size:20px;margin:4px 0}.sub{color:var(--mut);font-size:12px;margin-bottom:12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:6px 12px;font-size:13px}
+.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.k,.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+.k b{display:block;font-size:22px}.k span{font-size:12px;color:var(--mut)}
+.c{margin-top:10px}.c h2{font-size:14px;margin:0 0 8px}
+.row{display:grid;grid-template-columns:84px 1fr 48px;gap:8px;align-items:center;font-size:12px;margin:5px 0}
+.bar{height:12px;background:var(--bd);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ac)}
+.row em{font-style:normal;text-align:right}
+svg{width:100%;height:auto;display:block}.note{font-size:11px;color:var(--mut);margin-top:12px}
+</style></head><body>
+<h1>Timesheet Error &amp; Turnaround Dashboard</h1>
+<div class="sub">Simulated data: 4,528 timesheets, Jan–May 2026. Not real client data.</div>
+<div class="tabs" id="tabs"></div><div class="kpis" id="kpis"></div>
+<div class="c"><h2>Weekly rejection rate (%)</h2><svg id="trend" viewBox="0 0 320 120"></svg></div>
+<div class="c"><h2>Rejection rate by client (%)</h2><div id="cl"></div></div>
+<div class="c"><h2>Rejection reasons</h2><div id="rs"></div></div>
+<div class="note">Built with Python, SQLite and HTML. Rejection = status Rejected. Late = submitted more than 2 days after week ending.</div>
+<script>
+const D={"weeks":["01-02","01-09","01-16","01-23","01-30","02-06","02-13","02-20","02-27","03-06","03-13","03-20","03-27","04-03","04-10","04-17","04-24","05-01","05-08","05-15","05-22","05-29"],"portals":{"Beeline":{"n":1414,"rej":154,"miss":126,"ot":386,"late":211,"tat":3004.0,"tatn":1179,"wk":[7,9,3,8,6,8,5,5,9,10,7,11,3,8,7,10,7,3,4,7,11,6],"wn":[63,68,65,63,65,67,58,61,62,64,70,69,61,69,60,60,65,67,62,59,70,66]},"Fieldglass":{"n":1618,"rej":167,"miss":122,"ot":477,"late":264,"tat":3498.0,"tatn":1353,"wk":[5,4,10,5,5,3,10,8,7,5,8,12,12,11,6,8,11,10,4,9,7,7],"wn":[74,72,74,67,79,71,80,74,69,72,70,76,78,78,71,71,69,74,71,75,79,74]},"ProWand":{"n":790,"rej":105,"miss":79,"ot":219,"late":124,"tat":1646.0,"tatn":649,"wk":[6,7,1,10,6,5,3,6,1,3,7,7,6,4,7,5,3,4,5,2,3,4],"wn":[38,35,36,34,40,38,39,34,35,35,34,32,40,35,39,39,33,30,35,38,36,35]},"VNDLY":{"n":706,"rej":83,"miss":67,"ot":203,"late":122,"tat":1502.0,"tatn":585,"wk":[4,2,2,2,7,2,7,5,2,4,4,4,4,2,1,4,2,6,9,1,5,4],"wn":[33,31,32,34,33,32,32,31,31,31,34,31,33,33,34,35,34,28,34,32,30,28]}},"clients":{"Client_A":{"n":1243,"rej":130,"miss":92,"ot":365,"late":195,"tat":2696.0,"tatn":1040,"portal":"Fieldglass"},"Client_B":{"n":1062,"rej":115,"miss":94,"ot":296,"late":163,"tat":2260.0,"tatn":884,"portal":"Beeline"},"Client_C":{"n":790,"rej":105,"miss":79,"ot":219,"late":124,"tat":1646.0,"tatn":649,"portal":"ProWand"},"Client_D":{"n":706,"rej":83,"miss":67,"ot":203,"late":122,"tat":1502.0,"tatn":585,"portal":"VNDLY"},"Client_E":{"n":375,"rej":37,"miss":30,"ot":112,"late":69,"tat":802.0,"tatn":313,"portal":"Fieldglass"},"Client_F":{"n":352,"rej":39,"miss":32,"ot":90,"late":48,"tat":744.0,"tatn":295,"portal":"Beeline"}},"reasons":{"Beeline":{"Missing/zero hours":112,"Late submission":27,"Duplicate entry":15},"Fieldglass":{"Missing/zero hours":109,"Late submission":38,"Duplicate entry":20},"ProWand":{"Missing/zero hours":75,"Late submission":17,"Duplicate entry":13},"VNDLY":{"Missing/zero hours":66,"Late submission":12,"Duplicate entry":5}}};let sel="All";
+const P=Object.keys(D.portals);
+function sum(keys){const o={n:0,rej:0,miss:0,ot:0,late:0,tat:0,tatn:0,wk:D.weeks.map(()=>0),wn:D.weeks.map(()=>0)};
+keys.forEach(k=>{const p=D.portals[k];for(const f of ["n","rej","miss","ot","late","tat","tatn"])o[f]+=p[f];p.wk.forEach((v,i)=>{o.wk[i]+=v;o.wn[i]+=p.wn[i]})});return o}
+const pc=(a,b)=>b?(100*a/b).toFixed(1):"0.0";
+function render(){
+document.getElementById("tabs").innerHTML=["All",...P].map(p=>`<button class="${p===sel?"on":""}" onclick="sel='${p}';render()">${p}</button>`).join("");
+const keys=sel==="All"?P:[sel],o=sum(keys);
+document.getElementById("kpis").innerHTML=[["Timesheets",o.n.toLocaleString()],["Rejected",pc(o.rej,o.n)+"%"],["Missing hours",pc(o.miss,o.n)+"%"],["Overtime",pc(o.ot,o.n)+"%"],["Late submitted",pc(o.late,o.n)+"%"],["Avg approval",(o.tat/o.tatn).toFixed(2)+" days"]].map(([l,v])=>`<div class="k"><b>${v}</b><span>${l}</span></div>`).join("");
+const r=o.wk.map((v,i)=>100*v/o.wn[i]),mx=Math.max(...r)*1.15,mn=Math.min(...r)*.85;
+const X=i=>20+i*(290/(r.length-1)),Y=v=>105-(v-mn)/(mx-mn)*90;
+document.getElementById("trend").innerHTML=`<polyline fill="none" stroke="var(--ac)" stroke-width="2" points="${r.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`+r.map((v,i)=>i%4==0?`<text x="${X(i)}" y="118" font-size="8" fill="var(--mut)" text-anchor="middle">${D.weeks[i]}</text>`:"").join("")+`<text x="2" y="${Y(mx/1.15)}" font-size="8" fill="var(--mut)">${(mx/1.15).toFixed(0)}</text><text x="2" y="${Y(mn/.85)}" font-size="8" fill="var(--mut)">${(mn/.85).toFixed(0)}</text>`;
+const cl=Object.entries(D.clients).filter(([c,v])=>sel==="All"||v.portal===sel).map(([c,v])=>[c,100*v.rej/v.n,v.portal]).sort((a,b)=>b[1]-a[1]);
+const cm=Math.max(...cl.map(x=>x[1]));
+document.getElementById("cl").innerHTML=cl.map(([c,v,p])=>`<div class="row"><span>${c.replace("_"," ")}</span><div class="bar"><i style="width:${v/cm*100}%"></i></div><em>${v.toFixed(1)}</em></div>`).join("");
+const rs={};keys.forEach(k=>{for(const [a,b] of Object.entries(D.reasons[k]||{}))rs[a]=(rs[a]||0)+b});
+const tot=Object.values(rs).reduce((a,b)=>a+b,0);
+document.getElementById("rs").innerHTML=Object.entries(rs).sort((a,b)=>b[1]-a[1]).map(([a,b])=>`<div class="row" style="grid-template-columns:120px 1fr 48px"><span>${a}</span><div class="bar"><i style="width:${100*b/tot}%;background:var(--bad)"></i></div><em>${(100*b/tot).toFixed(0)}%</em></div>`).join("")}
+render();
+</script></body></html>
